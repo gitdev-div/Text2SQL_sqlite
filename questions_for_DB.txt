@@ -1,0 +1,32 @@
+questions
+שאלות קשות שמשתמשות ב-JOIN בין כל 3 הטבלאות:
+שאלות פשוטות לחימום:
+Who earns the most?
+What is the average salary in Engineering?
+How many employees were hired after 2019?
+שאלות בינוניות — JOIN 2 טבלאות:
+Show the full name and salary of all employees
+Which employees live in Tel Aviv?
+Show all employees with their department manager
+What is the average salary per city of work?
+Who is the youngest employee?
+Show employees hired before 2018 with their email
+שאלות קשות — JOIN 3 טבלאות:
+Show full name, salary, home city and work city for all employees
+Which employees live in a different city than their office?
+Show the manager name and all their employees full names and salaries
+What is the total salary cost per department manager?
+Show all employees from the Engineering department with their phone number and email
+Who is the highest paid employee in each department, show their full name and manager
+Which department has the highest average salary, show the manager name
+Show employees ordered by age from oldest to youngest with their department
+How many employees does each secretary support, show secretary name and count
+Show employees who have been working for more than 5 years with their full name and start date
+שאלות מאוד קשות — aggregations + conditions:
+Show departments where the average salary is above 85000, include manager name and city
+Which employees earn more than the average salary of their department?
+Show the youngest and oldest employee in each department with their full names
+List employees who started in the same year, grouped by year, with their full names
+Show all employees whose home city matches their work city
+
+מה שמות העובדים עם משכורת יותר מ80 אלף שח שהתחילו לעבוד החל מ2020 והלאה ועובדים בתל אביב

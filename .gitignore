@@ -1,0 +1,18 @@
+# ── NEVER commit these ────────────────────────────────────
+.env
+*.env
+
+# Only if you hardcoded your key in secrets.py:
+# secrets.py
+
+# ── Python cache ──────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Database ──────────────────────────────────────────────
+company.db
+
+# ── OS files ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
