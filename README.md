@@ -1,3 +1,9 @@
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Flask](https://img.shields.io/badge/Flask-2.0-green)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-API-orange)
+![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-purple)
+![SQLite](https://img.shields.io/badge/SQLite-3-lightblue)
+![License](https://img.shields.io/badge/License-Private-red)
 # Text2SQL — OpenRouter + Gemini Edition
 
 A natural language to SQL converter that translates plain English (or Hebrew) questions into SQL queries and runs them against a SQLite database.
