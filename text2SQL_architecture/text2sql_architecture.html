@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text2SQL — Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060b16;
+  --surface: #0d1524;
+  --card: #111d2e;
+  --border: #1a2d45;
+  --blue: #00b4d8;
+  --blue-dim: rgba(0,180,216,0.12);
+  --purple: #8b5cf6;
+  --purple-dim: rgba(139,92,246,0.12);
+  --green: #10b981;
+  --green-dim: rgba(16,185,129,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.1);
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --subtle: #1e3a5f;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,180,216,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,180,216,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.page {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 28px 80px;
+}
+
+/* ── HEADER ─────────────────────────────── */
+header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+
+.tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blue);
+  border: 1px solid rgba(0,180,216,0.3);
+  padding: 5px 16px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #00b4d8, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* ── SECTION LABELS ─────────────────────── */
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  padding-left: 4px;
+}
+
+/* ── CARDS ──────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover { transform: translateY(-2px); }
+
+.card.blue   { border-color: rgba(0,180,216,0.35);   background: linear-gradient(135deg, #0d1524, #0a1f30); }
+.card.purple { border-color: rgba(139,92,246,0.35);  background: linear-gradient(135deg, #0d1524, #130f26); }
+.card.green  { border-color: rgba(16,185,129,0.35);  background: linear-gradient(135deg, #0d1524, #0a1e17); }
+.card.amber  { border-color: rgba(245,158,11,0.35);  background: linear-gradient(135deg, #0d1524, #1c1608); }
+.card.red    { border-color: rgba(239,68,68,0.35);   background: linear-gradient(135deg, #0d1524, #1c0a0a); }
+.card.gray   { border-color: rgba(100,116,139,0.3);  }
+
+.card:hover.blue   { box-shadow: 0 0 30px rgba(0,180,216,0.12); }
+.card:hover.purple { box-shadow: 0 0 30px rgba(139,92,246,0.12); }
+.card:hover.green  { box-shadow: 0 0 30px rgba(16,185,129,0.12); }
+.card:hover.amber  { box-shadow: 0 0 30px rgba(245,158,11,0.12); }
+
+.card-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+
+.card-label {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  font-weight: 600;
+}
+
+.label-blue   { color: var(--blue);   background: var(--blue-dim);   }
+.label-purple { color: var(--purple); background: var(--purple-dim); }
+.label-green  { color: var(--green);  background: var(--green-dim);  }
+.label-amber  { color: var(--amber);  background: var(--amber-dim);  }
+.label-red    { color: var(--red);    background: var(--red-dim);    }
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 4px;
+}
+
+.card-file {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.65;
+}
+
+.card-code {
+  margin-top: 12px;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #7dd3fc;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+/* ── ARROWS ─────────────────────────────── */
+.arrow-down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 52px;
+  gap: 0;
+  margin: 0 auto;
+  width: 2px;
+}
+
+.arrow-down .line {
+  flex: 1;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--border), var(--blue));
+  opacity: 0.5;
+}
+
+.arrow-down .tip {
+  color: var(--blue);
+  font-size: 16px;
+  opacity: 0.6;
+  line-height: 1;
+}
+
+.arrow-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* ── LAYOUTS ────────────────────────────── */
+.flow-block { margin-bottom: 0; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.full { width: 100%; }
+
+.or-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 6px;
+}
+
+/* ── FALLBACK MODELS BOX ────────────────── */
+.models-box {
+  margin-top: 14px;
+  border: 1px solid rgba(139,92,246,0.2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: rgba(139,92,246,0.05);
+}
+
+.models-box-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--purple);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.models-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.model-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(139,92,246,0.25);
+  color: #a78bfa;
+  background: rgba(139,92,246,0.08);
+}
+
+.model-chip.primary {
+  border-color: rgba(139,92,246,0.6);
+  color: #c4b5fd;
+  background: rgba(139,92,246,0.15);
+}
+
+/* ── STEP BADGE ─────────────────────────── */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.step-num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.step-num.blue   { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(0,180,216,0.3); }
+.step-num.purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(139,92,246,0.3); }
+.step-num.green  { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(16,185,129,0.3); }
+.step-num.amber  { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(245,158,11,0.3); }
+
+.step-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* ── LEGEND ─────────────────────────────── */
+.legend {
+  margin-top: 56px;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.legend-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── ANIMATIONS ─────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-1 { animation: fadeUp 0.6s ease both 0.1s; }
+.fade-2 { animation: fadeUp 0.6s ease both 0.2s; }
+.fade-3 { animation: fadeUp 0.6s ease both 0.3s; }
+.fade-4 { animation: fadeUp 0.6s ease both 0.4s; }
+.fade-5 { animation: fadeUp 0.6s ease both 0.5s; }
+.fade-6 { animation: fadeUp 0.6s ease both 0.6s; }
+.fade-7 { animation: fadeUp 0.6s ease both 0.7s; }
+.fade-8 { animation: fadeUp 0.6s ease both 0.8s; }
+
+@media (max-width: 640px) {
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="tag">System Architecture</div>
+    <h1>Text2SQL Pipeline</h1>
+    <p class="subtitle">// From natural language question → SQL → database result → AI answer</p>
+  </header>
+
+  <!-- STEP 1 — INPUT -->
+  <div class="section-label fade-1">// Step 1 — User Input</div>
+  <div class="two-col fade-1">
+
+    <div class="card green">
+      <span class="card-icon">🌐</span>
+      <div class="card-label label-green">WEB</div>
+      <div class="card-title">Flask Web Interface</div>
+      <div class="card-file">web.py → @app.route("/")</div>
+      <div class="card-desc">User types a question in the browser — English or Hebrew. Flask receives the POST request and extracts the question.</div>
+      <div class="card-code">question = request.form["question"].strip()
+lang     = request.form.get("lang", "en")</div>
+    </div>
+
+    <div class="card amber">
+      <span class="card-icon">💻</span>
+      <div class="card-label label-amber">CLI</div>
+      <div class="card-title">Terminal Input</div>
+      <div class="card-file">main.py / translate.py</div>
+      <div class="card-desc">In CLI mode the user types directly in the terminal. The <code style="color:#7dd3fc">input()</code> function pauses and waits.</div>
+      <div class="card-code">question = input("💬 Ask in plain English: ").strip()</div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#00b4d8);opacity:0.5;"></div>
+    <div style="color:#00b4d8;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">question string (EN or HE)</div>
+  </div>
+
+  <!-- STEP 2 — PROMPT ENGINEERING -->
+  <div class="section-label fade-2">// Step 2 — Prompt Engineering</div>
+  <div class="card purple full fade-2">
+    <span class="card-icon">🧠</span>
+    <div class="card-label label-purple">PROMPT BUILDER</div>
+    <div class="card-title">Prompt Engineering</div>
+    <div class="card-file">main.py / web.py — SQL_SYSTEM + SCHEMA + question</div>
+    <div class="card-desc">
+      Python assembles a structured prompt with three parts: a system instruction telling Gemini to return only raw SQL, the full database schema (from schema.py) so Gemini knows what tables and columns exist, and the user's question. Without the schema, Gemini would guess column names and get them wrong.
+    </div>
+    <div class="card-code">SQL_SYSTEM = "You are an expert SQLite SQL writer. Return ONLY raw SQL."
+
+prompt = f"""Database schema:
+{SCHEMA}            ← tells Gemini which tables/columns exist
+
+Question: {question} ← what to translate"""</div>
+
+    <div class="models-box">
+      <div class="models-box-title">// Auto Fallback — model priority order</div>
+      <div class="models-row">
+        <div class="model-chip primary">gemini-2.5-flash ⭐</div>
+        <div class="model-chip">2.5-flash-preview</div>
+        <div class="model-chip">2.0-flash-001</div>
+        <div class="model-chip">2.0-flash-lite</div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;">
+        429 rate limit → auto-switch to next model  |  402 no credits → try next API key
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#00b4d8);opacity:0.5;"></div>
+    <div style="color:#00b4d8;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">HTTP POST → openrouter.ai/api/v1/chat/completions</div>
+  </div>
+
+  <!-- STEP 3 — GEMINI -->
+  <div class="section-label fade-3">// Step 3 — Gemini Translates to SQL</div>
+  <div class="card blue full fade-3">
+    <span class="card-icon">✨</span>
+    <div class="card-label label-blue">LLM</div>
+    <div class="card-title">Google Gemini 2.5 Flash via OpenRouter</div>
+    <div class="card-file">openrouter.py → send_message(prompt, system=SQL_SYSTEM)</div>
+    <div class="card-desc">
+      OpenRouter receives the prompt and routes it to Google Gemini. The model returns a single raw SQL query — no explanation, no markdown. The response is extracted from the JSON choices array.
+    </div>
+    <div class="card-code">sql = response.json()["choices"][0]["message"]["content"].strip()
+# Example output:
+# SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 1</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#00b4d8);opacity:0.5;"></div>
+    <div style="color:#00b4d8;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">raw SQL string (may contain markdown)</div>
+  </div>
+
+  <!-- STEP 4 — SQL CLEANING -->
+  <div class="section-label fade-4">// Step 4 — SQL Cleaning</div>
+  <div class="card gray full fade-4">
+    <span class="card-icon">🧹</span>
+    <div class="card-label" style="color:#94a3b8;background:rgba(100,116,139,0.1);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;padding:2px 8px;border-radius:4px;display:inline-block;">CLEANER</div>
+    <div class="card-title">SQL Cleaning & Extraction</div>
+    <div class="card-file">web.py / main.py — inline cleaning logic</div>
+    <div class="card-desc">Even though we told Gemini not to, it sometimes wraps the SQL in markdown fences. The cleaner strips these and finds the first SQL keyword to discard any preamble text.</div>
+    <div class="card-code">if sql.startswith("```"):
+    sql = sql.split("\n", 1)[-1]   # remove ```sql line
+    sql = sql.rsplit("```", 1)[0]  # remove closing ```
+# find first real SQL keyword (skip any preamble)
+for kw in ("SELECT", "INSERT", "UPDATE", "DELETE", "WITH"):
+    idx = sql.upper().find(kw)
+    if idx != -1: sql = sql[idx:]; break</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#10b981);opacity:0.5;"></div>
+    <div style="color:#10b981;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">clean SQL string</div>
+  </div>
+
+  <!-- STEP 5 — DATABASE -->
+  <div class="section-label fade-5">// Step 5 — Execute on SQLite</div>
+  <div class="two-col fade-5">
+
+    <div class="card amber">
+      <span class="card-icon">📦</span>
+      <div class="card-label label-amber">DATABASE</div>
+      <div class="card-title">company.db — SQLite</div>
+      <div class="card-file">Created by db.py — 3 tables, 19 rows</div>
+      <div class="card-desc">
+        Three linked tables: <strong style="color:#f1f5f9">departments</strong> (3 rows), <strong style="color:#f1f5f9">employees</strong> (8 rows), <strong style="color:#f1f5f9">employee_details</strong> (8 rows). Foreign keys link them together.
+      </div>
+      <div class="card-code">conn   = sqlite3.connect("company.db")
+cursor = conn.cursor()
+cursor.execute(sql)
+rows   = cursor.fetchall()
+cols   = [d[0] for d in cursor.description]</div>
+    </div>
+
+    <div class="card green">
+      <span class="card-icon">📋</span>
+      <div class="card-label label-green">RESULTS</div>
+      <div class="card-title">Raw Query Results</div>
+      <div class="card-file">cursor.fetchall() + cursor.description</div>
+      <div class="card-desc">SQLite returns a list of tuples (rows) and the column names from <code style="color:#7dd3fc">cursor.description</code>. These are passed to Gemini for explanation.</div>
+      <div class="card-code">rows = [("Henry", 112000), ("Carol", 105000)]
+cols = ["name", "salary"]</div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#8b5cf6);opacity:0.5;"></div>
+    <div style="color:#8b5cf6;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">rows + cols → second Gemini call</div>
+  </div>
+
+  <!-- STEP 6 — AI EXPLANATION -->
+  <div class="section-label fade-6">// Step 6 — AI Explanation</div>
+  <div class="card purple full fade-6">
+    <span class="card-icon">💬</span>
+    <div class="card-label label-purple">AI ANSWER</div>
+    <div class="card-title">Gemini Explains the Result</div>
+    <div class="card-file">web.py → send_message(answer_prompt, system=ANSWER_SYSTEM)</div>
+    <div class="card-desc">
+      The raw rows are sent back to Gemini in a second API call. This time Gemini acts as a friendly assistant — it translates the database result into a plain-language sentence. The response language matches the user's choice (English or Hebrew).
+    </div>
+    <div class="card-code">answer_prompt = f'''A user asked: "{question}"
+The database returned:
+  Columns: {cols}
+  Rows:    {rows}'''
+
+# Hebrew mode
+ANSWER_SYSTEM_HE = "ענה בעברית טבעית. כלול מספרים. אל תזכיר SQL."
+# English mode
+ANSWER_SYSTEM_EN = "Answer in plain English. 1-3 sentences. No SQL terms."
+
+# Example output:
+# "Henry earns the most with a salary of $112,000."</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;height:56px;margin:0 auto;">
+    <div style="flex:1;width:2px;background:linear-gradient(to bottom,#1a2d45,#10b981);opacity:0.5;"></div>
+    <div style="color:#10b981;font-size:16px;opacity:0.6;line-height:1;">▼</div>
+    <div class="arrow-label">answer (string) + sql (string) + used_model</div>
+  </div>
+
+  <!-- STEP 7 — OUTPUT -->
+  <div class="section-label fade-7">// Step 7 — Display Result</div>
+  <div class="two-col fade-7">
+
+    <div class="card green">
+      <span class="card-icon">🌐</span>
+      <div class="card-label label-green">WEB RESPONSE</div>
+      <div class="card-title">Flask → HTML Page</div>
+      <div class="card-file">web.py → render_template("index.html")</div>
+      <div class="card-desc">
+        Flask renders the template with all results. The browser shows: the AI explanation, the generated SQL, and which model answered.
+      </div>
+      <div class="card-code">return render_template("index.html",
+    answer     = answer,
+    sql        = sql,
+    used_model = used_model,
+    lang       = lang,
+)</div>
+    </div>
+
+    <div class="card amber">
+      <span class="card-icon">📟</span>
+      <div class="card-label label-amber">CLI RESPONSE</div>
+      <div class="card-title">Terminal Print</div>
+      <div class="card-file">main.py / query.py / read.py</div>
+      <div class="card-desc">
+        In CLI mode, results are printed in aligned columns. The generated SQL and model used are also displayed.
+      </div>
+      <div class="card-code">print("  |  ".join(cols))
+for row in rows:
+    print("  |  ".join(str(v) for v in row))
+print(f"Model: {used_model}")</div>
+    </div>
+
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend fade-8">
+    <div class="legend-title">// Files in the system</div>
+    <div class="legend-item"><div class="dot" style="background:#10b981"></div>db.py — creates company.db (3 tables, 19 rows)</div>
+    <div class="legend-item"><div class="dot" style="background:#f59e0b"></div>read.py — prints all tables (no AI)</div>
+    <div class="legend-item"><div class="dot" style="background:#f59e0b"></div>query.py — run any SQL manually</div>
+    <div class="legend-item"><div class="dot" style="background:#00b4d8"></div>translate.py — translate question → SQL only</div>
+    <div class="legend-item"><div class="dot" style="background:#8b5cf6"></div>main.py — full CLI pipeline</div>
+    <div class="legend-item"><div class="dot" style="background:#ec4899"></div>web.py — Flask web app (localhost:5000)</div>
+    <div class="legend-item"><div class="dot" style="background:#8b5cf6"></div>openrouter.py — API client + auto fallback</div>
+    <div class="legend-item"><div class="dot" style="background:#64748b"></div>schema.py — DB schema string sent to Gemini</div>
+    <div class="legend-item"><div class="dot" style="background:#64748b"></div>api_keys.py — Docker Secret → env var → keyring</div>
+    <div class="legend-item"><div class="dot" style="background:#64748b"></div>ai.py / test_api.py — connection testing</div>
+  </div>
+
+</div>
+</body>
+</html>
